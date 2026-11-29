@@ -4,6 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonParseException;
 import dev.debug4j.Debug4J;
+import dev.debug4j.log.LogBuffer;
+import dev.debug4j.log.LogTailer;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.io.IOException;
@@ -35,6 +37,8 @@ public final class ConfigManager {
 	private long dirtySince;
 	private boolean dirty;
 	private int ticks;
+	private boolean lastFullLog;
+	private int lastBufferSize;
 
 	public ConfigManager() {
 		this.file = FabricLoader.getInstance().getConfigDir().resolve("debug4mcje.json");
@@ -104,6 +108,11 @@ public final class ConfigManager {
 
 	public void tick() {
 		if (++ticks % 20 != 0) return;
+		// Apply console changes made through the options screen without waiting
+		// for a full config reload.
+		if (config.console.fullLog != lastFullLog || config.console.bufferSize != lastBufferSize) {
+			applyRuntime();
+		}
 		long now = System.currentTimeMillis();
 		long modified = mtime();
 		if (modified > lastMtime && now - lastWrite > 750) {
@@ -167,9 +176,27 @@ public final class ConfigManager {
 		return profiles.delete(name);
 	}
 
+	/** Applies a change immediately instead of waiting for the next tick. */
+	public void apply() {
+		applyRuntime();
+		markDirty();
+	}
+
 	private void applyRuntime() {
+		boolean fullChanged = config.console.fullLog != lastFullLog;
+		lastFullLog = config.console.fullLog;
+		lastBufferSize = config.console.bufferSize;
+
 		if (Debug4J.LOGS != null) {
-			Debug4J.LOGS.setCapacity(config.console.bufferSize);
+			int capacity = config.console.fullLog
+					? LogBuffer.FULL_CAPACITY
+					: config.console.bufferSize;
+			Debug4J.LOGS.setCapacity(capacity);
+		}
+		if (fullChanged) {
+			// Re-read latest.log so old lines appear immediately when the mode
+			// is switched on, and are trimmed again when it is switched off.
+			LogTailer.reload();
 		}
 		if (Debug4J.HUD != null) {
 			Debug4J.HUD.invalidate();

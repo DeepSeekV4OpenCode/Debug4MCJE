@@ -24,6 +24,8 @@
 
 	"debug4j.option.console.bufferSize": "Log-Puffer",
 	"debug4j.option.console.bufferSize.tooltip": "Maximale Anzahl der im Speicher gehaltenen Logzeilen.",
+	"debug4j.option.console.fullLog": "Vollständiges Log (alle Zeilen)",
+	"debug4j.option.console.fullLog.tooltip": "Liest beim Start die komplette latest.log, behält bis zu 100.000 Zeilen und ignoriert alle Konsolenfilter. Braucht mehr Speicher.",
 	"debug4j.option.console.maxLineLength": "Maximale Zeilenlänge",
 	"debug4j.option.console.maxLineLength.tooltip": "Längere Zeilen werden auf diese Länge gekürzt.",
 	"debug4j.option.console.timestamps": "Zeitstempel",
@@ -272,6 +274,8 @@
 	"debug4j.console.source": "Quelle",
 	"debug4j.console.all": "alle",
 	"debug4j.console.on": "an",
+	"debug4j.console.all_lines": "ALLE",
+	"debug4j.console.full_log_hint": "vollständiges Log, Filter ignoriert",
 	"debug4j.console.off": "aus",
 	"debug4j.console.autoscroll": "Auto-Scroll",
 	"debug4j.console.command": "Befehl",

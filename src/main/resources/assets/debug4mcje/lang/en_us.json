@@ -24,6 +24,8 @@
 
 	"debug4j.option.console.bufferSize": "Log buffer",
 	"debug4j.option.console.bufferSize.tooltip": "Maximum number of log lines kept in memory.",
+	"debug4j.option.console.fullLog": "Full log (all lines)",
+	"debug4j.option.console.fullLog.tooltip": "Read the whole latest.log on startup, keep up to 100,000 lines and ignore every console filter. Uses more memory.",
 	"debug4j.option.console.maxLineLength": "Max line length",
 	"debug4j.option.console.maxLineLength.tooltip": "Longer log lines are truncated to this length.",
 	"debug4j.option.console.timestamps": "Timestamps",
@@ -272,6 +274,8 @@
 	"debug4j.console.source": "Source",
 	"debug4j.console.all": "all",
 	"debug4j.console.on": "on",
+	"debug4j.console.all_lines": "ALL",
+	"debug4j.console.full_log_hint": "full log, filters ignored",
 	"debug4j.console.off": "off",
 	"debug4j.console.autoscroll": "Auto-scroll",
 	"debug4j.console.command": "Command",

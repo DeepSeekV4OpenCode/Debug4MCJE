@@ -51,6 +51,7 @@ public final class ConsoleScreen extends Screen {
 	private EditBox command;
 	private Button pauseButton;
 	private Button autoScrollButton;
+	private Button allButton;
 	private int headerLeft = Integer.MAX_VALUE;
 
 	private String searchText = "";
@@ -186,8 +187,16 @@ public final class ConsoleScreen extends Screen {
 			b.setMessage(autoScrollLabel());
 		}).bounds(this.width - MARGIN - autoWidth, SECOND_ROW_Y, autoWidth, 18).build());
 
-		int levelWidth = Math.max(40, (this.width - MARGIN * 2 - 5 * 3) / 6);
+		int columns = LogLevel.values().length + 1;
+		int levelWidth = Math.max(34, (this.width - MARGIN * 2 - (columns - 1) * 3) / columns);
 		int lx = MARGIN;
+		allButton = addRenderableWidget(Button.builder(allLinesLabel(), b -> {
+			Config.Console console = Debug4J.CONFIG.get().console;
+			console.fullLog = !console.fullLog;
+			Debug4J.CONFIG.apply();
+			b.setMessage(allLinesLabel());
+		}).bounds(lx, LEVEL_Y, levelWidth, 18).build());
+		lx += levelWidth + 3;
 		for (LogLevel level : LogLevel.values()) {
 			Button button = Button.builder(levelLabel(level), b -> {
 				toggleLevel(level);
@@ -237,6 +246,12 @@ public final class ConsoleScreen extends Screen {
 		return null;
 	}
 
+	private Component allLinesLabel() {
+		boolean on = Debug4J.CONFIG.get().console.fullLog;
+		return Component.literal((on ? "• " : "  ")
+				+ Component.translatable("debug4j.console.all_lines").getString());
+	}
+
 	private Component levelLabel(LogLevel level) {
 		boolean enabled = levelEnabled(level);
 		return Component.literal((enabled ? "• " : "  ") + level.name());
@@ -264,7 +279,14 @@ public final class ConsoleScreen extends Screen {
 			case ERROR -> console.levelError = !console.levelError;
 			case FATAL -> console.levelFatal = !console.levelFatal;
 		}
-		Debug4J.CONFIG.markDirty();
+		if (console.fullLog) {
+			// Clicking a level means the user wants filtering again.
+			console.fullLog = false;
+			Debug4J.CONFIG.apply();
+			if (allButton != null) allButton.setMessage(allLinesLabel());
+		} else {
+			Debug4J.CONFIG.markDirty();
+		}
 	}
 
 	private void sendCommand() {
@@ -377,6 +399,9 @@ public final class ConsoleScreen extends Screen {
 
 		String count = Component.translatable("debug4j.console.count", entries.size(),
 				Debug4J.LOGS.size()).getString();
+		if (Debug4J.CONFIG.get().console.fullLog) {
+			count += "  •  " + Component.translatable("debug4j.console.full_log_hint").getString();
+		}
 		graphics.text(this.font, count, logX + 2, logY + logH + 3, 0xFFA0A0A0, false);
 		if (!status.isBlank()) {
 			graphics.text(this.font, TextUtil.truncate(status, 120), logX + 2 + this.font.width(count) + 16,
@@ -399,9 +424,17 @@ public final class ConsoleScreen extends Screen {
 
 		String signature = levels + "|" + searchText + "|" + loggerText + "|" + threadText + "|"
 				+ filter.regex + "|" + filter.caseSensitive + "|" + filter.source + "|"
-				+ console.integratedServer;
+				+ console.integratedServer + "|" + console.fullLog;
 		long version = Debug4J.LOGS.version();
 		if (version == cacheVersion && signature.equals(cacheSignature)) return filtered;
+
+		if (console.fullLog) {
+			// Full-log mode: no level, text, logger, thread or source filtering.
+			filtered = Debug4J.LOGS.snapshot();
+			cacheVersion = version;
+			cacheSignature = signature;
+			return filtered;
+		}
 
 		filter.levels.clear();
 		for (Map.Entry<LogLevel, Boolean> entry : levels.entrySet()) {

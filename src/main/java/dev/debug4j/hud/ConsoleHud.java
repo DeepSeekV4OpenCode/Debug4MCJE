@@ -154,9 +154,17 @@ public final class ConsoleHud implements net.fabricmc.fabric.api.client.renderin
 				+ console.levelWarn + "/" + console.levelError + "/" + console.levelFatal + "/"
 				+ config.hud.minLevel + "/" + console.showTimestamps + "/" + console.showLevel + "/"
 				+ console.showThread + "/" + console.showLogger + "/" + config.hud.maxLines + "/"
-				+ console.integratedServer;
+				+ console.integratedServer + "/" + console.fullLog;
 		long version = Debug4J.LOGS.version();
 		if (version == cachedVersion && signature.equals(cachedSignature)) return cached;
+
+		if (console.fullLog) {
+			// Full-log mode: no level or source filtering, just the newest lines.
+			cached = Debug4J.LOGS.snapshotTail(400);
+			cachedVersion = version;
+			cachedSignature = signature;
+			return cached;
+		}
 
 		EnumSet<LogLevel> levels = EnumSet.noneOf(LogLevel.class);
 		if (console.levelTrace) levels.add(LogLevel.TRACE);

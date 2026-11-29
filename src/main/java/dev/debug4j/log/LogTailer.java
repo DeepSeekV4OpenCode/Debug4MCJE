@@ -28,9 +28,12 @@ public final class LogTailer {
 	private static final Pattern SHORT = Pattern.compile(
 			"^\\[(\\d{2}):(\\d{2}):(\\d{2})\\] \\[([^/\\]]+)/([A-Z]+)\\] (.*)$");
 	private static final int MAX_MESSAGE = 8000;
+	/** Safety cap for "full log" mode; real logs are far smaller. */
+	private static final long FULL_MAX_BYTES = 128L * 1024 * 1024;
 
 	private static volatile boolean started;
 	private static volatile boolean running = true;
+	private static volatile boolean reloadRequested;
 	private static long position;
 	private static String carry = "";
 	private static LogEntry last;
@@ -46,6 +49,11 @@ public final class LogTailer {
 		thread.start();
 	}
 
+	/** Asks the tailer to re-read the file, e.g. after toggling full-log mode. */
+	public static void reload() {
+		if (started) reloadRequested = true;
+	}
+
 	private static void run() {
 		Path path = Minecraft.getInstance().gameDirectory.toPath().resolve("logs").resolve("latest.log");
 		try {
@@ -55,6 +63,11 @@ public final class LogTailer {
 			loadInitial(path);
 			while (running) {
 				Thread.sleep(250);
+				if (reloadRequested) {
+					reloadRequested = false;
+					reload(path);
+					continue;
+				}
 				poll(path);
 			}
 		} catch (InterruptedException e) {
@@ -64,10 +77,21 @@ public final class LogTailer {
 		}
 	}
 
+	private static void reload(Path path) throws IOException {
+		if (Debug4J.LOGS != null) Debug4J.LOGS.clear();
+		last = null;
+		carry = "";
+		position = 0;
+		loadInitial(path);
+	}
+
 	private static void loadInitial(Path path) throws IOException {
 		if (!Files.exists(path) || Debug4J.LOGS == null) return;
 		long size = Files.size(path);
-		long from = Math.max(0, size - 512 * 1024);
+		boolean full = Debug4J.CONFIG != null && Debug4J.CONFIG.get().console.fullLog;
+		long from = full
+				? Math.max(0, size - FULL_MAX_BYTES)
+				: Math.max(0, size - 512 * 1024);
 		byte[] bytes = read(path, from, size);
 		position = size;
 		String text = new String(bytes, StandardCharsets.UTF_8);
@@ -147,7 +171,12 @@ public final class LogTailer {
 						|| line.startsWith("... "))) {
 					Debug4J.LOGS.add(new LogEntry(last.time(), last.level(), last.logger(), last.thread(),
 							truncate(line), last.source()));
+					return;
 				}
+				// Unknown format: keep the raw line instead of silently dropping it.
+				last = new LogEntry(System.currentTimeMillis(), LogLevel.INFO, "raw", "-",
+						truncate(line), LogSource.CLIENT);
+				Debug4J.LOGS.add(last);
 				return;
 			}
 		}

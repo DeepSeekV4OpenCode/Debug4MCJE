@@ -9,6 +9,9 @@ import java.util.List;
  * snapshots and only rebuild them when new lines arrive.
  */
 public final class LogBuffer {
+	/** Capacity used by the "full log" mode (about 100k lines). */
+	public static final int FULL_CAPACITY = 100_000;
+
 	private final ArrayDeque<LogEntry> entries = new ArrayDeque<>();
 	private int capacity;
 	private long version;
@@ -48,6 +51,19 @@ public final class LogBuffer {
 
 	public synchronized List<LogEntry> snapshot() {
 		return new ArrayList<>(entries);
+	}
+
+	/** Copies only the newest {@code max} entries, e.g. for the small HUD. */
+	public synchronized List<LogEntry> snapshotTail(int max) {
+		if (max <= 0) return snapshot();
+		int size = entries.size();
+		int skip = Math.max(0, size - max);
+		List<LogEntry> out = new ArrayList<>(size - skip);
+		int index = 0;
+		for (LogEntry entry : entries) {
+			if (index++ >= skip) out.add(entry);
+		}
+		return out;
 	}
 
 	public synchronized long version() {

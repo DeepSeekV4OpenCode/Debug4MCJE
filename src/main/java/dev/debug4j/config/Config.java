@@ -36,7 +36,7 @@ public final class Config {
 		if (widgets == null) widgets = new LinkedHashMap<>();
 		if (activeProfile == null || activeProfile.isBlank()) activeProfile = "Default";
 
-		console.bufferSize = clamp(console.bufferSize, 500, 20_000);
+		console.bufferSize = clamp(console.bufferSize, 500, 100_000);
 		console.maxLineLength = clamp(console.maxLineLength, 120, 4000);
 
 		hud.xPercent = clamp(hud.xPercent, 0, 100);
@@ -105,8 +105,15 @@ public final class Config {
 	}
 
 	public static final class Console {
-		@Option(key = "console.bufferSize", tab = Tab.CONSOLE, min = 500, max = 20_000)
+		@Option(key = "console.bufferSize", tab = Tab.CONSOLE, min = 500, max = 100_000)
 		public int bufferSize = 4000;
+
+		/**
+		 * Reads the complete {@code latest.log}, keeps a much larger buffer and
+		 * ignores every console filter. This is the "show every line" mode.
+		 */
+		@Option(key = "console.fullLog", tab = Tab.CONSOLE)
+		public boolean fullLog = false;
 
 		@Option(key = "console.maxLineLength", tab = Tab.CONSOLE, min = 120, max = 4000)
 		public int maxLineLength = 1000;

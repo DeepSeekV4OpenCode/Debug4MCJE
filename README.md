@@ -34,6 +34,9 @@ modified.
 
 ### Live console
 - Tails `logs/latest.log`, so singleplayer server output is included.
+- **Full log mode** (`ALL` button or the Console tab): reads the complete
+  `latest.log` on startup, keeps up to 100,000 lines and ignores every filter.
+- Unrecognized log formats are kept as raw lines instead of being dropped.
 - Search by plain text or regex, case sensitivity toggle.
 - Filter by level (TRACE–FATAL), logger name, thread and source
   (client / integrated server / chat).
@@ -125,7 +128,7 @@ in singleplayer without installing anything on the server side.
 ## Installation
 
 1. Install **Fabric Loader 0.19.5+** for Minecraft **26.3**.
-2. Put **Fabric API** and `debug4mcje-1.0.0+26.3.jar` into your `mods/` folder.
+2. Put **Fabric API** and `debug4mcje-1.0.1+26.3.jar` into your `mods/` folder.
 3. Optionally add **Mod Menu** to get a config button in the mod list.
 4. Launch the game. Press `F8` to open the options, `F9` for the console.
 
@@ -144,7 +147,7 @@ cd Debug4MCJE
 The remapped jar is written to:
 
 ```
-build/libs/debug4mcje-1.0.0+26.3.jar
+build/libs/debug4mcje-1.0.1+26.3.jar
 ```
 
 Run a development client with:
@@ -250,8 +253,9 @@ If that disclaimer is a problem for you, please do not install the mod.
   in practice this is mostly singleplayer or servers that send them.
 - CPU/GPU load depends on JVM and graphics backend support. Unsupported values
   are shown as `0%`.
-- The log tailer reads `latest.log`; on startup only the last 512 KiB are
-  loaded, and log rotation is handled by restarting the tail position.
+- The log tailer reads `latest.log`; by default only the last 512 KiB are
+  loaded. Full log mode reads the whole file (up to 128 MiB) and keeps up to
+  100,000 lines. Log rotation is handled by restarting the tail position.
 - Some widget values are sampled once per second, so very short spikes can be
   missed.
 - The UI is designed for vanilla GUI scales. Extremely small logical

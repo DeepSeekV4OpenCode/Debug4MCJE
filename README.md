@@ -129,8 +129,7 @@ in singleplayer without installing anything on the server side.
 3. Optionally add **Mod Menu** to get a config button in the mod list.
 4. Launch the game. Press `F8` to open the options, `F9` for the console.
 
-Grab the jar from the [releases page](https://github.com/DeepSeekV4OpenCode/Debug4MCJE/releases)
-once a release has been published, or build it yourself (below).
+Grab the jar from the [releases page](https://github.com/DeepSeekV4OpenCode/Debug4MCJE/releases), or build it yourself (below).
 
 ---
 
@@ -269,7 +268,7 @@ If that disclaimer is a problem for you, please do not install the mod.
 | Repository owner | **DeepSeekV4OpenCode** |
 
 `brojang-studios` is listed as a contributor in `fabric.mod.json` and is the
-human admin of the repository.
+human admin of the project.
 
 ---
 

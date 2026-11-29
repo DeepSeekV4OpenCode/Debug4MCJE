@@ -8,9 +8,9 @@
 		"DeepSeekV4.1",
 		"brojang-studios"
 	],
-	"contributors": {
-		"brojang-studios": "Admin"
-	},
+	"contributors": [
+		"brojang-studios"
+	],
 	"contact": {
 		"homepage": "https://github.com/DeepSeekV4OpenCode/Debug4MCJE",
 		"sources": "https://github.com/DeepSeekV4OpenCode/Debug4MCJE",
